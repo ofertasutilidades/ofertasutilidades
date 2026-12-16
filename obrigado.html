@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5DZ2XNVZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obrigado pela Compra - Capa De Chuva Com Case De Bolinha</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f6f8; margin: 0; padding: 16px; color: #222; }
+    .container { max-width: 540px; margin: 30px auto 20px; background: #fff; border-radius: 12px; padding: 28px 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); text-align: center; }
+    .icone-ok { width: 64px; height: 64px; border-radius: 50%; background: #e6f7ed; color: #0a7c3e; font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    h1 { font-size: 1.45rem; margin: 0 0 8px; color: #0a7c3e; }
+    p.sub { font-size: 0.95rem; color: #555; margin: 0 0 20px; line-height: 1.5; }
+    .resumo { background: #f9fbfc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; text-align: left; margin-bottom: 20px; font-size: 0.93rem; line-height: 1.7; }
+    .aviso { background: #e7f5ff; color: #006bb3; border-radius: 8px; padding: 12px; font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5; }
+    .btn-voltar { display: block; width: 100%; background: #009ee3; color: #fff; text-decoration: none; padding: 13px; font-size: 1rem; font-weight: bold; border-radius: 8px; }
+    .btn-voltar:hover { background: #0082bc; }
+    footer { max-width: 540px; margin: 20px auto; text-align: center; font-size: 0.78rem; color: #666; line-height: 1.6; }
+    footer a { color: #009ee3; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="icone-ok">✓</div>
+  <h1>Obrigado pela sua compra!</h1>
+  <p class="sub">Recebemos o seu pedido da <strong>Capa De Chuva Com Case De Bolinha</strong>.</p>
+
+  <div class="resumo" id="detalhes-pedido">
+    Carregando detalhes do pedido...
+  </div>
+
+  <div class="aviso">
+    Assim que o pagamento via Pix for confirmado, seu pedido será separado e o <strong>código de rastreamento</strong> será enviado em até <strong>24h úteis</strong> para o seu e-mail.
+  </div>
+
+  <a href="/" class="btn-voltar">Voltar para a loja</a>
+</div>
+
+<footer>
+  <p><strong>70.534.403 WESLEI CARLOS RIBAS</strong> • CNPJ: 70.534.403/0001-04<br>
+  Atendimento: <a href="mailto:ofertasutilidades@terra.com.br">ofertasutilidades@terra.com.br</a><br>
+  Entrega em todo território nacional • Código de rastreio enviado em até 24h</p>
+</footer>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const qtdRaw = parseInt(params.get('qtd') || '1', 10);
+  const totalRaw = parseFloat(params.get('total') || '2.99');
+  const coresRaw = params.get('cores') || '';
+
+  const qtd = isNaN(qtdRaw) || qtdRaw < 1 ? 1 : qtdRaw;
+  const total = isNaN(totalRaw) || totalRaw <= 0 ? Number((qtd * 2.99).toFixed(2)) : totalRaw;
+  const coresTexto = coresRaw
+    ? coresRaw.split('|').filter(Boolean).map(i => i.replace(':', 'x ')).join(', ')
+    : 'Conforme selecionado';
+
+  const totalFormatado = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  document.getElementById('detalhes-pedido').innerHTML = `
+    <div><strong>Produto:</strong> Capa De Chuva Com Case De Bolinha</div>
+    <div><strong>Quantidade:</strong> ${qtd} ${qtd === 1 ? 'unidade' : 'unidades'}</div>
+    <div><strong>Cores:</strong> ${coresTexto}</div>
+    <div><strong>Valor total:</strong> ${totalFormatado}</div>
+  `;
+
+  window.dataLayer.push({
+    event: 'purchase_thank_you',
+    value: total,
+    currency: 'BRL',
+    quantity: qtd,
+    colors_summary: coresRaw
+  });
+</script>
+</body>
+</html>
