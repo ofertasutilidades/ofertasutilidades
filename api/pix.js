@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido' });
   }
 
-  const { nome, cpf, email, endereco } = req.body;
+  const { nome, cpf, email, endereco, quantidade, cores } = req.body;
   const ACCESS_TOKEN =
     process.env.MP_ACCESS_TOKEN ||
     'APP_USR-4027170859611185-121507-260d0caac4dd4b6baac229863591ac52-3923205210';
@@ -17,6 +17,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'CPF deve conter 11 dígitos.' });
   }
 
+  // Cálculo seguro no backend (evita manipulação de preço no front-end)
+  const PRECO_UNIT = 2.99;
+  const qtd = Math.max(1, Math.min(999, parseInt(quantidade, 10) || 1));
+  const totalValor = Number((qtd * PRECO_UNIT).toFixed(2));
+  const coresTexto = (cores || 'Não informado')
+    .split('|')
+    .filter(Boolean)
+    .map((item) => item.replace(':', 'x '))
+    .join(', ');
+
   try {
     const mpResponse = await fetch('https://api.mercadopago.com/v1/payments', {
       method: 'POST',
@@ -26,8 +36,8 @@ export default async function handler(req, res) {
         'X-Idempotency-Key': `${cpfLimpo}-${Date.now()}`
       },
       body: JSON.stringify({
-        transaction_amount: 2.99,
-        description: 'Capa De Chuva Com Case De Bolinha',
+        transaction_amount: totalValor,
+        description: `Capa De Chuva Com Case De Bolinha (${qtd}x - ${coresTexto})`.slice(0, 250),
         payment_method_id: 'pix',
         payer: {
           email: email,
@@ -40,7 +50,10 @@ export default async function handler(req, res) {
         },
         metadata: {
           produto: 'Capa De Chuva Com Case De Bolinha',
-          valor: 2.99,
+          quantidade: qtd,
+          cores: coresTexto,
+          valor_unitario: PRECO_UNIT,
+          valor_total: totalValor,
           entrega: 'Todo territorio nacional',
           rastreio: 'Em ate 24h',
           cliente_nome: nome,
@@ -55,6 +68,8 @@ export default async function handler(req, res) {
     if (data.point_of_interaction && data.point_of_interaction.transaction_data) {
       return res.status(200).json({
         id: data.id,
+        quantidade: qtd,
+        total: totalValor,
         qr_code: data.point_of_interaction.transaction_data.qr_code,
         qr_code_base64: data.point_of_interaction.transaction_data.qr_code_base64
       });
