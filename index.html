@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5DZ2XNVZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Capa De Chuva Com Case De Bolinha - R$ 2,99</title>
@@ -18,7 +25,26 @@
     .badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .badge { background: #e6f7ed; color: #0a7c3e; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
     .badge.azul { background: #e7f5ff; color: #006bb3; }
+
     h2 { font-size: 1.05rem; margin: 18px 0 10px; color: #333; }
+    .cores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 460px) { .cores-grid { grid-template-columns: 1fr; } }
+    .cor-item { display: flex; align-items: center; justify-content: space-between; border: 1px solid #ddd; border-radius: 8px; padding: 8px 10px; background: #fafafa; }
+    .cor-item.ativa { border-color: #009ee3; background: #eef8ff; }
+    .cor-info { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+    .bolinha { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
+    .bolinha.amarelo { background: #ffd400; }
+    .bolinha.vermelho { background: #e52521; }
+    .bolinha.verde { background: #1ea83c; }
+    .bolinha.laranja { background: #ff8c00; }
+    .bolinha.azul { background: #1d5fd6; }
+    .bolinha.branco { background: #ffffff; }
+    .qtd-ctrl { display: flex; align-items: center; gap: 4px; }
+    .qtd-btn { width: 28px; height: 28px; margin: 0; padding: 0; background: #fff; color: #222; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .qtd-btn:hover { background: #eee; }
+    .qtd-val { width: 34px; height: 28px; text-align: center; padding: 0; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9rem; font-weight: 700; background: #fff; }
+    .resumo-cores { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
     .campo { margin-bottom: 12px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #444; }
     input { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; }
@@ -32,6 +58,7 @@
     #qr-img { max-width: 220px; margin: 12px auto; display: block; }
     textarea { width: 100%; height: 70px; font-size: 0.8rem; padding: 8px; border-radius: 6px; border: 1px solid #ccc; resize: none; }
     .btn-copiar { background: #0a7c3e; margin-top: 8px; }
+    .btn-ja-paguei { background: #222; margin-top: 8px; font-size: 0.95rem; padding: 11px; }
     footer { max-width: 540px; margin: 20px auto; text-align: center; font-size: 0.78rem; color: #666; line-height: 1.6; }
     footer a { color: #009ee3; text-decoration: none; }
   </style>
@@ -53,7 +80,7 @@
     <p style="font-size: 0.9rem; color: #555; margin: 0 0 10px;">
       Compacta, leve e fácil de pendurar na mochila, bolsa ou chaveiro com alça/gancho. Ideal para chuvas inesperadas.
     </p>
-    <div class="preco">R$ 2,99</div>
+    <div class="preco">R$ 2,99 <span style="font-size:0.9rem; font-weight:600; color:#666;">/ unidade</span></div>
     <div class="badges">
       <span class="badge">Entrega em todo território nacional</span>
       <span class="badge azul">Rastreio em até 24h</span>
@@ -61,7 +88,14 @@
   </div>
 
   <form id="form-pedido">
-    <h2>1. Seus Dados</h2>
+    <h2>1. Escolha as Cores e Quantidade</h2>
+    <div class="cores-grid" id="cores-grid"></div>
+    <div class="resumo-cores">
+      <span id="resumo-texto">Selecionado: 1x Azul</span>
+      <strong id="resumo-total">Total: R$ 2,99</strong>
+    </div>
+
+    <h2>2. Seus Dados</h2>
     <div class="campo">
       <label>Nome Completo *</label>
       <input type="text" id="nome" required placeholder="Ex: João da Silva">
@@ -77,7 +111,7 @@
       </div>
     </div>
 
-    <h2>2. Endereço para Envio</h2>
+    <h2>3. Endereço para Envio</h2>
     <div class="linha">
       <div class="campo">
         <label>CEP *</label>
@@ -116,10 +150,11 @@
 
   <div id="area-pix">
     <h3 style="margin-top:0; color:#0a7c3e;">Pix Gerado! Finalize o Pagamento:</h3>
-    <p style="font-size:0.88rem;">Valor: <strong>R$ 2,99</strong> • Rastreio informado em até 24h após confirmação.</p>
+    <p id="pix-resumo" style="font-size:0.88rem;">Valor: <strong>R$ 2,99</strong> • Rastreio informado em até 24h após confirmação.</p>
     <img id="qr-img" src="" alt="QR Code Pix">
     <textarea id="pix-copia-cola" readonly></textarea>
     <button type="button" class="btn-copiar" onclick="copiarPix()">Copiar Código Pix</button>
+    <button type="button" class="btn-ja-paguei" onclick="irParaObrigado()">Já fiz o pagamento</button>
   </div>
 </div>
 
@@ -135,6 +170,81 @@
 </footer>
 
 <script>
+  const PRECO_UNIT = 2.99;
+  const CORES = [
+    { id: 'amarelo', nome: 'Amarelo' },
+    { id: 'vermelho', nome: 'Vermelho' },
+    { id: 'verde', nome: 'Verde' },
+    { id: 'laranja', nome: 'Laranja' },
+    { id: 'azul', nome: 'Azul' },
+    { id: 'branco', nome: 'Branco' }
+  ];
+
+  const qtds = { amarelo: 0, vermelho: 0, verde: 0, laranja: 0, azul: 1, branco: 0 };
+
+  function formatBRL(v) {
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function renderCores() {
+    const grid = document.getElementById('cores-grid');
+    grid.innerHTML = '';
+    CORES.forEach(c => {
+      const q = qtds[c.id];
+      const div = document.createElement('div');
+      div.className = 'cor-item' + (q > 0 ? ' ativa' : '');
+      div.innerHTML = `
+        <div class="cor-info">
+          <span class="bolinha ${c.id}"></span>
+          <span>${c.nome}</span>
+        </div>
+        <div class="qtd-ctrl">
+          <button type="button" class="qtd-btn" onclick="alterarQtd('${c.id}', -1)">-</button>
+          <input type="number" min="0" max="999" class="qtd-val" value="${q}" onchange="definirQtd('${c.id}', this.value)">
+          <button type="button" class="qtd-btn" onclick="alterarQtd('${c.id}', 1)">+</button>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+    atualizarResumo();
+  }
+
+  function alterarQtd(id, delta) {
+    qtds[id] = Math.max(0, Math.min(999, (qtds[id] || 0) + delta));
+    renderCores();
+  }
+
+  function definirQtd(id, val) {
+    const n = parseInt(val, 10);
+    qtds[id] = isNaN(n) || n < 0 ? 0 : Math.min(999, n);
+    renderCores();
+  }
+
+  function getResumoPedido() {
+    let totalQtd = 0;
+    const lista = [];
+    const encoded = [];
+    CORES.forEach(c => {
+      const q = qtds[c.id] || 0;
+      totalQtd += q;
+      if (q > 0) {
+        lista.push(`${q}x ${c.nome}`);
+        encoded.push(`${c.nome}:${q}`);
+      }
+    });
+    const totalValor = Number((totalQtd * PRECO_UNIT).toFixed(2));
+    return { totalQtd, totalValor, lista, encoded: encoded.join('|') };
+  }
+
+  function atualizarResumo() {
+    const { totalQtd, totalValor, lista } = getResumoPedido();
+    document.getElementById('resumo-texto').innerText = lista.length
+      ? `Selecionado: ${lista.join(', ')}`
+      : 'Selecione pelo menos 1 cor';
+    document.getElementById('resumo-total').innerText = `Total: ${formatBRL(totalValor)}`;
+    document.getElementById('btn-pagar').innerText = `Gerar Pix - ${formatBRL(totalValor)}`;
+  }
+
   function trocarFoto(el) {
     document.getElementById('foto-destaque').src = el.src;
     document.querySelectorAll('.miniaturas img').forEach(img => img.classList.remove('ativa'));
@@ -159,6 +269,12 @@
 
   document.getElementById('form-pedido').addEventListener('submit', async function(e) {
     e.preventDefault();
+    const resumo = getResumoPedido();
+    if (resumo.totalQtd < 1) {
+      alert('Selecione pelo menos 1 unidade em alguma cor.');
+      return;
+    }
+
     const btn = document.getElementById('btn-pagar');
     btn.disabled = true;
     btn.innerText = 'Gerando Pix...';
@@ -167,6 +283,9 @@
       nome: document.getElementById('nome').value.trim(),
       cpf: document.getElementById('cpf').value.replace(/\D/g, ''),
       email: document.getElementById('email').value.trim(),
+      quantidade: resumo.totalQtd,
+      total: resumo.totalValor,
+      cores: resumo.encoded,
       endereco: {
         cep: document.getElementById('cep').value.trim(),
         rua: document.getElementById('rua').value.trim(),
@@ -188,18 +307,27 @@
 
       if (result.qr_code_base64) {
         document.getElementById('form-pedido').style.display = 'none';
+        document.getElementById('pix-resumo').innerHTML = `Valor: <strong>${formatBRL(resumo.totalValor)}</strong> (${resumo.totalQtd}x) • Rastreio informado em até 24h após confirmação.`;
         document.getElementById('qr-img').src = `data:image/png;base64,${result.qr_code_base64}`;
         document.getElementById('pix-copia-cola').value = result.qr_code;
         document.getElementById('area-pix').style.display = 'block';
+
+        window.dataLayer.push({
+          event: 'pix_gerado',
+          value: resumo.totalValor,
+          currency: 'BRL',
+          quantity: resumo.totalQtd,
+          colors_summary: resumo.encoded
+        });
       } else {
         alert('Erro ao gerar Pix: ' + (result.error || 'Verifique os dados informados.'));
         btn.disabled = false;
-        btn.innerText = 'Gerar Pix - R$ 2,99';
+        btn.innerText = `Gerar Pix - ${formatBRL(resumo.totalValor)}`;
       }
     } catch (err) {
       alert('Falha de conexão. Tente novamente.');
       btn.disabled = false;
-      btn.innerText = 'Gerar Pix - R$ 2,99';
+      btn.innerText = `Gerar Pix - ${formatBRL(resumo.totalValor)}`;
     }
   });
 
@@ -209,6 +337,13 @@
     document.execCommand('copy');
     alert('Código Pix copiado!');
   }
+
+  function irParaObrigado() {
+    const resumo = getResumoPedido();
+    window.location.href = `/obrigado.html?qtd=${resumo.totalQtd}&total=${resumo.totalValor.toFixed(2)}&cores=${encodeURIComponent(resumo.encoded)}`;
+  }
+
+  renderCores();
 </script>
 </body>
 </html>
