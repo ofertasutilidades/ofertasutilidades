@@ -4,9 +4,7 @@ export default async function handler(req, res) {
   }
 
   const { nome, cpf, email, endereco, quantidade, cores } = req.body;
-  const ACCESS_TOKEN =
-    process.env.MP_ACCESS_TOKEN ||
-    'APP_USR-4027170859611185-121507-260d0caac4dd4b6baac229863591ac52-3923205210';
+  const ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN;
 
   const partesNome = (nome || '').trim().split(/\s+/);
   const firstName = partesNome[0] || 'Cliente';
