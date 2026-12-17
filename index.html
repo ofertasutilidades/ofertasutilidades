@@ -59,6 +59,7 @@
     textarea { width: 100%; height: 70px; font-size: 0.8rem; padding: 8px; border-radius: 6px; border: 1px solid #ccc; resize: none; }
     .btn-copiar { background: #0a7c3e; margin-top: 8px; }
     .btn-ja-paguei { background: #222; margin-top: 8px; font-size: 0.95rem; padding: 11px; }
+    #status-pix { font-size: 0.85rem; color: #555; margin: 12px 0 0; font-weight: 600; }
     footer { max-width: 540px; margin: 20px auto; text-align: center; font-size: 0.78rem; color: #666; line-height: 1.6; }
     footer a { color: #009ee3; text-decoration: none; }
   </style>
@@ -155,6 +156,7 @@
     <textarea id="pix-copia-cola" readonly></textarea>
     <button type="button" class="btn-copiar" onclick="copiarPix()">Copiar Código Pix</button>
     <button type="button" class="btn-ja-paguei" onclick="irParaObrigado()">Já fiz o pagamento</button>
+    <p id="status-pix">Aguardando pagamento... você será redirecionado automaticamente assim que o Pix for confirmado.</p>
   </div>
 </div>
 
@@ -181,6 +183,7 @@
   ];
 
   const qtds = { amarelo: 0, vermelho: 0, verde: 0, laranja: 0, azul: 1, branco: 0 };
+  let intervaloVerificacaoPix = null;
 
   function formatBRL(v) {
     return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -267,6 +270,36 @@
     } catch (e) {}
   }
 
+  function iniciarVerificacaoPix(paymentId) {
+    if (!paymentId) return;
+    if (intervaloVerificacaoPix) clearInterval(intervaloVerificacaoPix);
+
+    intervaloVerificacaoPix = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/status-pagamento?id=${encodeURIComponent(paymentId)}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+
+        const data = await res.json();
+
+        if (data.status === 'approved') {
+          clearInterval(intervaloVerificacaoPix);
+          irParaObrigado();
+        } else if (data.status === 'rejected' || data.status === 'cancelled') {
+          clearInterval(intervaloVerificacaoPix);
+          const aviso = document.getElementById('status-pix');
+          if (aviso) {
+            aviso.style.color = '#c0392b';
+            aviso.textContent = 'Pagamento não concluído ou cancelado. Recarregue a página para gerar um novo Pix.';
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao verificar pagamento:', err);
+      }
+    }, 4000);
+  }
+
   document.getElementById('form-pedido').addEventListener('submit', async function(e) {
     e.preventDefault();
     const resumo = getResumoPedido();
@@ -319,6 +352,9 @@
           quantity: resumo.totalQtd,
           colors_summary: resumo.encoded
         });
+
+        // Inicia verificação automática do pagamento
+        iniciarVerificacaoPix(result.id);
       } else {
         alert('Erro ao gerar Pix: ' + (result.error || 'Verifique os dados informados.'));
         btn.disabled = false;
